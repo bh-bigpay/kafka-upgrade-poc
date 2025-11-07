@@ -1,0 +1,64 @@
+services:
+  zookeeper-1:
+    # network_mode: host
+    restart: always
+    image: zookeeper:3.8
+    expose:
+      - "2181"
+    volumes:
+      - ./data/zookeeper-1:/data/zookeeper
+      - ./data/conf/zoo-1.cfg:/conf/zoo.cfg
+      - ./data/conf/zoo-myid-1:/data/zookeeper/myid
+    logging:
+      driver: "json-file"
+      # options:
+      #   max_size: "50m"
+      #   max_file: "2"
+    shm_size: "1gb"
+  zookeeper-2:
+    # network_mode: host
+    restart: always
+    image: zookeeper:3.8
+    expose:
+      - "2181"
+    volumes:
+      - ./data/zookeeper-1:/data/zookeeper
+      - ./data/conf/zoo-1.cfg:/conf/zoo.cfg
+      - ./data/conf/zoo-myid-2:/data/zookeeper/myid
+    logging:
+      driver: "json-file"
+      # options:
+      #   max_size: "50m"
+      #   max_file: "2"
+    shm_size: "1gb"
+  kafka-1:
+    # network_mode: host
+    restart: always
+    image: confluentinc/cp-kafka:7.9.1
+    # image: apache/kafka:3.9.1 # not working, it only uses kraft mode
+    expose:
+      - "9092:9092"
+    volumes:
+      - ./data/kafka-1:/data/kafka
+    env_file:
+      - ./data/conf/kafka-1.cfg
+    shm_size: "1gb"
+    depends_on:
+      - zookeeper-1
+      - zookeeper-2
+  kafka-2:
+    # network_mode: host
+    restart: always
+    image: confluentinc/cp-kafka:7.9.1
+    expose:
+      - "9092:9092"
+    volumes:
+      - ./data/kafka-2:/data/kafka
+    env_file:
+      - ./data/conf/kafka-2.cfg
+    logging:
+      driver: "json-file"
+    shm_size: "1gb"
+    depends_on:
+      - zookeeper-1
+      - zookeeper-2
